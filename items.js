@@ -5860,7 +5860,7 @@ window.ITEM_BANK = {
           "skill": "S4",
           "template": "T1",
           "difficulty": 1,
-          "stem": "The graph of $y = x^2$ is shifted 4 units left and 1 units down. Which equation describes the new graph?",
+          "stem": "The graph of $y = x^2$ is shifted 4 units left and 1 unit down. Which equation describes the new graph?",
           "choices": [
             {
               "text": "y = (x - 4)^2 + 1",

@@ -617,6 +617,7 @@
       '<div class="row between"><span class="muted" id="reviewCount">' + doneCount + " of " + list.length + " done</span>" +
       (S.demo ? '<button class="demo small" id="fillReview" type="button">Demo: fill sample reflections</button>' : "") +
       "</div></section>" +
+      '<div class="review-chip" id="reviewChip" aria-hidden="true">' + doneCount + " of " + list.length + " explained · " + (list.length - doneCount) + " left</div>" +
       list.map(missCard).join("") +
       '<section class="panel"><div class="row between"><span class="muted" id="reviewCount2"></span>' +
       '<button class="primary" id="toScore" type="button">' + nextLabel + "</button></div></section>";
@@ -693,6 +694,8 @@
     const done = list.filter(reviewDone).length;
     const txt = done + " of " + list.length + " done";
     $("#reviewCount").textContent = txt;
+    const chip = $("#reviewChip");
+    if (chip) chip.textContent = done === list.length ? "All " + list.length + " explained" : done + " of " + list.length + " explained · " + (list.length - done) + " left";
     $("#reviewCount2").textContent = done === list.length ? "All done." : txt + ". Each one needs an explanation and a cause.";
     $("#toScore").disabled = done !== list.length;
   }
@@ -1039,6 +1042,7 @@
         id: x.id,
         skill: x.skill,
         from_q: x.from_q,
+        reason: x.reason || "",
         versions: [x.id].concat((it.twins || []).map((t) => t.id)),
         next: 0,
         status: "open",
@@ -1080,6 +1084,21 @@
       log("practice_done", summary());
     }
     save();
+  }
+
+  // Why this practice item is here. When the bank has no more items of the missed question's exact type,
+  // the program falls back to the same skill, and the label says so (peer test, Dec 2026).
+  function fromLabel(b) {
+    const where = "#" + b.from_q + " on Form " + cyc().form;
+    if (/^Same skill/.test(b.reason || "")) return "Same skill as " + where + " (no more of that exact type)";
+    if (/^Same question type/.test(b.reason || "")) return "Same type as " + where;
+    return "From " + where;
+  }
+
+  // True when the only thing left in line is this same question type.
+  function onlyThisWaiting(base) {
+    const q = cyc().practice.queue;
+    return q.length > 0 && q.every((x) => x === base);
   }
 
   function pushBack(base, why) {
@@ -1265,7 +1284,7 @@
     let feedback = "";
     if (e.outcome === "right") {
       feedback = '<div class="callout ok"><strong>Right' + (tries > 1 ? " on your second try" : "") + ".</strong><p>" +
-        (b.status === "fixed" ? "No twin is left for this type, so this one counts." : "Next is a twin: same type, new numbers. It counts only if you get it on the first try with no hints.") + "</p></div>";
+        (b.status === "fixed" ? "No twin is left for this type, so this one counts." : "Next is a twin: same type, new numbers. It counts only if you get it on the first try with no hints, so a lucky guess can't mark the type fixed.") + "</p></div>";
     } else if (e.outcome === "twin_right") {
       feedback = '<div class="callout ok"><strong>Fixed.</strong><p>You solved the twin on the first try with no hints, so this question type is done.</p></div>';
     } else if (e.outcome === "twin_missed" && right) {
@@ -1301,7 +1320,7 @@
         lockHtml = '<div class="tutor-box"><span class="eyebrow">' + (t.source === "tutor" ? "Tutor · responding to your explanation" : "About your choices") + "</span><div>" + rich(t.text) + "</div>" +
           (t.pending ? '<span class="muted small-note">The tutor is reading your explanation…</span>' : "") + "</div>" +
           '<div class="solution"><strong>Worked solution · the answer is ' + it.answer + "</strong><ol>" + it.solution.map((s) => "<li>" + rich(s) + "</li>").join("") + "</ol></div>" +
-          '<div class="callout warn"><strong>Back of the line.</strong><p>' + (b.status === "not_fixed" ? "No new versions of this question are left, so it's marked not fixed yet. It will show up on the next timed test." : "This question type will come back later with new numbers.") + "</p></div>";
+          '<div class="callout warn"><strong>Back of the line.</strong><p>' + (b.status === "not_fixed" ? "No new versions of this question are left, so it's marked not fixed yet. It will show up on the next timed test." : (onlyThisWaiting(b.id) ? "Nothing else is waiting in line, so this question type comes back next with new numbers. Try it fresh, from memory." : "This question type will come back later with new numbers.")) + "</p></div>";
       }
     }
 
@@ -1314,7 +1333,7 @@
       '<h1 class="sr-only">' + (S.cycle === 0 ? "Training" : "Second loop") + ": " + esc(SKILL_SHORT[it.skill]) + "</h1>" +
       '<article class="panel item">' +
       '<div class="item-head"><span class="tag">' + esc(SKILL_SHORT[it.skill]) + '</span><span class="pill ' + (e.kind === "twin" ? "warn" : "info") + '">' + kindLabel + "</span>" +
-      '<span class="muted mono">From #' + b.from_q + " on Form " + cyc().form + "</span></div>" +
+      '<span class="muted mono">' + fromLabel(b) + "</span></div>" +
       '<div class="stem">' + rich(it.stem) + "</div>" +
       '<div class="choices" role="radiogroup">' +
       it.choices.map((c) => {
@@ -1599,6 +1618,36 @@
   }
 
   /* ---------- chrome buttons ---------- */
+
+  // Light/dark switch (peer test, Dec 2026). Default follows the device; a choice is saved in this browser.
+  const THEME_KEY = "finalact.theme";
+  function currentTheme() {
+    const t = document.documentElement.dataset.theme;
+    if (t) return t;
+    return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  }
+  function paintThemeBtn() {
+    const dark = currentTheme() === "dark";
+    $("#themeBtn").textContent = dark ? "Light mode" : "Dark mode";
+    $("#themeBtn").setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+  }
+  try {
+    const saved = localStorage.getItem(THEME_KEY);
+    if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
+  } catch (e) {
+    /* storage blocked */
+  }
+  paintThemeBtn();
+  $("#themeBtn").onclick = () => {
+    const next = currentTheme() === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    try {
+      localStorage.setItem(THEME_KEY, next);
+    } catch (e) {
+      /* storage blocked */
+    }
+    paintThemeBtn();
+  };
 
   $("#progressBtn").onclick = () => {
     if (testLive() && !S.viewData) closeItemClock();

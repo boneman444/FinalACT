@@ -37,14 +37,14 @@ const TASKS = {
     "Do not go beyond this level. NEVER state the correct choice's letter or its final value. Even at level 3, show the first step set up, not carried out to a number.",
   explain:
     "The student missed this question twice, so the choices are locked and the worked solution is shown right after your reply. " +
-    "Respond to their explanation: name what was reasonable in their thinking, then point to the exact step where it split from the worked solution and why (use the misconception tags). " +
+    "Respond to their explanation: if something in what they actually wrote was reasonable, name it using their own words (never credit an idea they did not write; if nothing was reasonable, skip this), then point to the exact step where it split from the worked solution and why (use the misconception tags). " +
     "You may refer to the correct answer.",
   cause_check:
     "On a timed test the student missed this question, explained their choice, and picked a cause (concept gap, misconception, careless slip, or ran out of time). " +
     "Address the student as \"you\" (for example \"Your explanation...\" or \"You picked...\"), never as \"the student\". " +
     "Reply in exactly this format. Line 1 is a verdict line, the only exception to the plain-text rule: \"VERDICT: fits\" if their explanation and the choice they picked support the cause they chose, " +
     "otherwise \"VERDICT: \" followed by the one cause that fits better, written as concept gap, misconception, careless slip, or ran out of time. " +
-    "Then a blank line, then at most three short sentences, 45 words in all at most (each sentence under 15 words): why the cause fits or what points to the better one; the step where the reasoning went wrong, named in words, not worked out; and one concrete check to use next time (for example, plug your answer back in, or check the sign after you move a term). " +
+    "Then a blank line, then at most three short sentences, 45 words in all at most (each sentence under 15 words): why the cause fits or what points to the better one; the step where the reasoning went wrong, named in words, not worked out and without stating the correct rule or what that step should have produced (say 'check which way a shift inside the parentheses moves the graph', not 'a shift right by 4 subtracts 4 from x'); the student sees the fix later, in training; and one concrete check to use next time (for example, plug your answer back in, or check the sign after you move a term). " +
     "The screen already shows the cause they picked, your verdict, and their choice, so do not repeat those. Never use the word \"tag\". " +
     "NEVER state the correct choice's letter or its value; the student has not seen the answer."
 };

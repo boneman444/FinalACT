@@ -237,3 +237,6 @@ pre.data { background: var(--paper); border: 1px solid var(--line); border-radiu
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .records { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; }
 .records li b { font-weight: 700; }
+
+/* Cause review progress chip (peer test, Dec 2026): stays in view while a long review list scrolls. */
+.review-chip { position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 4; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; font-size: .9rem; box-shadow: var(--shadow); }
