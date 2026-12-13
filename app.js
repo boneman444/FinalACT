@@ -103,9 +103,9 @@
   }
 
   let S = load() || fresh();
-  // Demo shortcuts only come from the private #demo link, never from saved state,
-  // so testers on the plain link can't turn them on.
-  S.demo = location.hash === "#demo";
+  // Demo shortcuts: on from the #demo link or the start-page switch (for graders and reviewers).
+  // The choice is saved, and every use is logged, so a run with shortcuts is visible in the data.
+  if (location.hash === "#demo") S.demo = true;
 
   const cyc = () => S.cycles[S.cycle];
   const formItems = () => formItemsOf[cyc().form];
@@ -317,9 +317,16 @@
       '<p class="muted">All of it stays in this browser. The only thing that leaves it is a tutor request, which carries the question and what you wrote about it, never your name. You can see or download everything under <a href="#" id="startDataLink">My data</a>, and Start over erases it.</p>' +
       "</section>" +
       '<section class="panel">' +
+      '<label class="check"><input type="checkbox" id="demoToggle"' + (S.demo ? " checked" : "") + "> Reviewer shortcuts: show Demo buttons that fill in tests, reflections and practice with sample work (for graders and reviewers)</label>" +
       '<div class="row"><button class="primary" id="beginBtn" type="button">Start the 22-minute diagnostic</button>' +
       '<span class="muted">Find a quiet spot. The clock keeps running if you close the tab.</span></div>' +
       "</section>";
+    $("#demoToggle").onchange = (e) => {
+      S.demo = e.target.checked;
+      log("demo_toggle", { on: S.demo });
+      save();
+      renderChrome();
+    };
     $("#beginBtn").onclick = startTest;
     $("#startDataLink").onclick = (ev) => {
       ev.preventDefault();
