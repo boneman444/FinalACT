@@ -989,6 +989,7 @@
       '<section class="stack"><p class="eyebrow">' + (S.cycle === 0 ? "Step 4 · Your training program" : "Second loop · Follow-up program") + "</p>" +
       "<h1>" + total + " practice question" + (total === 1 ? "" : "s") + " across " + p.skills.length + " skill" + (p.skills.length === 1 ? "" : "s") + ".</h1>" +
       '<p class="lede">Built from the questions you missed and the causes you gave. Skills with the most misses come first, and each skill goes from easier to harder.</p>' +
+      '<p class="muted">How many: each miss you marked a concept gap or misconception adds 2 practice questions, and each careless slip or ran-out-of-time miss adds 1, up to 8 per skill.' + (S.cycle === 0 ? "" : " Question types not fixed in earlier practice come first.") + "</p>" +
       tutorBadge() +
       "</section>" +
       (misses().length
