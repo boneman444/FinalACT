@@ -12,7 +12,7 @@ A guardrailed ACT math tutor (Algebra and Functions) for CS 6460. Static site: H
 6. A rule-based training program picks practice items of the same question type as each miss (two for concept gaps and misconceptions, one otherwise), ordered by skill and from easier to harder.
 7. "My data" shows time per question and the full event log, with JSON download.
 
-Add `#demo` to the URL to show demo shortcuts (there is no on-page switch, so testers on the plain link can't turn them on) (a repeatable sample student and sample reflections).
+Demo shortcuts (a repeatable sample student, sample reflections, and finish-practice buttons) can be turned on with the "Reviewer shortcuts" switch on the start screen, or by adding `#demo` to the URL. Turning them on is logged.
 
 ## Milestone 2 build (Nov 14, 2026)
 
